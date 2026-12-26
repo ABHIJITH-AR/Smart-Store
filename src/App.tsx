@@ -76,6 +76,14 @@ export default function App() {
     }
   }, [favorites]);
 
+  useEffect(() => {
+    if (skipScrollTopRef.current) {
+      skipScrollTopRef.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentView]);
+
   const handleToggleFavorite = (productId: string, e?: any) => {
     if (e) e.stopPropagation();
     setFavorites((prev) => {
@@ -93,6 +101,7 @@ export default function App() {
   };
 
   const collectionRef = useRef<HTMLDivElement>(null);
+  const skipScrollTopRef = useRef(false);
 
   const handleSelectProduct = (productId: string) => {
     setSelectedProductId(productId);
@@ -155,6 +164,9 @@ export default function App() {
   };
 
   const handleShopNowClick = () => {
+    if (currentView !== "home") {
+      skipScrollTopRef.current = true;
+    }
     setCurrentView("home");
     setTimeout(() => {
       collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
